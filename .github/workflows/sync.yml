@@ -1,0 +1,28 @@
+name: Sync fork with upstream
+
+on:
+  schedule:
+    - cron: "0 2 * * *"   # 每天 UTC 02:00（北京时间 10:00）自动同步
+  workflow_dispatch:        # 也支持在 Actions 页面手动点一下触发
+
+permissions:
+  contents: write           # 需要写权限才能 push 同步结果
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync from upstream
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/SirilLM/siri-llm.git || true
+          git fetch upstream main
+          git reset --hard upstream/main
+          git push origin main
+          echo "已同步上游最新代码到 fork"
